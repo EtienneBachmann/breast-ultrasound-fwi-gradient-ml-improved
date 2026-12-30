@@ -1,6 +1,6 @@
 # Learning the first update in breast ultrasound full-waveform inversion
 
-Can a neural network use the first acoustic gradient to recover more of the sound-speed structure than a conventional optimization step?
+We study **2D breast ultrasound imaging in a ring-array configuration**, using simulated breast phantoms. Can a neural network use the first acoustic gradient to recover more of the sound-speed structure than a conventional optimization step?
 
 **Our contribution is a learned update to the sound-speed model.** At the start of each frequency band, a wave solver computes the gradient of the data misfit. A U-Net (N1-aug) takes that gradient, the current model and acquisition descriptors and predicts a change in sound speed at each pixel. We add that change to the model, enforce physical bounds and resume conventional full-waveform inversion (FWI).
 

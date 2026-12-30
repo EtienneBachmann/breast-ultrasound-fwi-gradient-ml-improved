@@ -42,3 +42,11 @@ The combined figure uses C_g1.npz from the same run as G2 and G3. The separate s
 For each group on C, we ran the solver again on both updated models using the same observations and encoding seed 8002. In data/C_post.npz, g1, g2 and g3 each store two signed kernels in the order FWI, N1-aug. Each pair shares the initial gradient RMS in that group's ROI as its denominator. The linear display saturates at ±3. Speed increments use a separate inverse hyperbolic sine scale.
 
 The complex logarithmic misfit after the FWI and learned updates respectively was 22.36 and 19.92 for G1, 12.06 and 14.19 for G2, and 17.45 and 16.15 for G3. These are solver outputs for the fixed encoding. Compare them within a band.
+
+## ML code included in this repository
+
+The `ml/` directory contains a clean-room U-Net, a training loop and an inference script. `prepare_data.py` adapts archived model, gradient and reference fields into ten input channels and a supervised speed-update target. These gradients are precomputed outputs from the private research solver. No forward simulator, adjoint solver, L-BFGS optimizer or research checkpoint is included. Training this reference model is a software demonstration, not a reproduction of the research training run.
+
+## ML code included in this repository
+
+The `ml/` directory contains a clean-room U-Net, a training loop and an inference script. `prepare_data.py` adapts archived model, gradient and reference fields into ten input channels and a supervised speed-update target. These gradients are precomputed outputs from the private research solver. No forward simulator, adjoint solver, L-BFGS optimizer or research checkpoint is included. Training this reference model is a software demonstration, not a reproduction of the research training run.

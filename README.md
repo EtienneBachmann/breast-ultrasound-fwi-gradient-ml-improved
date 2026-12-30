@@ -6,7 +6,7 @@ Can a neural network use the first acoustic gradient to recover more of the soun
 
 ![Phantom C across three frequency bands. Each row shows the starting model, paired FWI and ML speed updates, the two resulting models and the reference.](figures/C_multiband.png)
 
-[Open the full-resolution figure](figures/C_multiband.png) · [Run the CPU example](#reproduce-the-figures) · [Train a small U-Net](pilots/README.md#optional-training-demo)
+[Open the full-resolution figure](figures/C_multiband.png) · [Run the CPU example](#reproduce-the-figures) · [Train and run the ML model](ml/README.md)
 
 ## What changes after one step?
 
@@ -21,6 +21,19 @@ Read across each row from the shared starting model. The first pair shows the sp
 | [G3 · 363–726 kHz](figures/C_g3.png) | 256 × 256 | 12.90 | 12.37 | 5.40 | 56.3% |
 
 Values are root mean square errors (RMSE) in m/s within the region of interest. The reduction is relative to one FWI step. G1 starts from homogeneous water. G2 and G3 each start from the preceding band’s reconstruction, which already includes a learned update. Compare methods **within a row** because the reference resolution changes across bands. We chose C for this illustration after inspecting the first-band results.
+
+## Train and run the ML model
+
+The repository includes a clean-room U-Net, a supervised training loop and an inference script. They consume archived synthetic sound-speed models, gradients and references. The archived gradients came from the private research solver. **This repository includes no wave solver or FWI optimizer.**
+
+```bash
+python -m pip install -r requirements.txt "torch>=2.2"
+python ml/prepare_data.py --holdout F
+python ml/train.py --epochs 300
+python ml/infer.py --case F
+```
+
+The demonstration trains on five stored cases and holds one out. Inference applies the predicted update and clips the sound speed to 1,470–1,650 m/s. It does not calculate pressure data, a new gradient or an FWI step. This clean-room demonstration does not reproduce the research checkpoint or the reported six-case results. See [ML training and inference](ml/README.md) for the file format.
 
 ## How much does the result vary across phantoms?
 
@@ -54,16 +67,18 @@ python rebuild.py
 
 The script regenerates the six phantoms, checks their first-band references and masks, and rebuilds the figures and [first-band](scores.csv) and [multiband](C_bands.csv) scores from saved arrays. For Colab, open [gallery.ipynb](gallery.ipynb) and upload a ZIP of this repository when prompted.
 
-**What runs locally?** The [training example](pilots/README.md) simulates acoustic data, computes gradients and trains a small U-Net on CPU. The main figures use archived outputs from the research solver and trained N1-aug network. Repeating those simulations and predictions requires private software and checkpoints. See [Methods](METHODS.md) for the protocol and data format.
+**What runs locally?** The ML-only scripts train and infer from precomputed arrays. They do not include a wave solver or an FWI optimizer. Main figures use archived outputs from the research solver and trained N1-aug network. Repeating those simulations and predictions requires private software and checkpoints. See [Methods](METHODS.md) for the protocol and data format.
 
 ### Additional experiments
 
 - [Full inversion and last-band convergence](multiscale/synthetic_fwi.png)
 - [First update in each band](multiscale/first_update.png)
+- [Gradients recomputed after the two updates](multiscale/g1_gradients.png)
 - [Earlier Helmholtz experiments](pilots/README.md), including all 16 toy test cases and one transfer example. The toy example can be trained from scratch.
 
 ```bash
 python multiscale/figure.py
 python multiscale/plot_start.py
+python multiscale/plot_gradients.py
 python pilots/replay.py
 ```
